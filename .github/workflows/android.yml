@@ -20,8 +20,8 @@ jobs:
           distribution: temurin
           java-version: "21"
 
-      - name: Set up Android SDK
-        uses: android-actions/setup-android@v3
+      # ubuntu-latest ships the Android SDK; setup-android@v3 now fails because
+      # sdkmanager no longer provides the "tools" package.
 
       # 專案已含 gradle wrapper（9.5.1）；以 ./gradlew 建置。
       - name: Build release APK
