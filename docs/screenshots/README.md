@@ -1,17 +1,12 @@
 # Screenshots
 
-The main README expects three phone screenshots:
+Captured on a Pixel-class device running Android 15, at 1220 × 2712, then cropped to
+remove the status bar (notifications are not part of the demo) and resized to 1080 px wide.
 
-| File | Screen | Suggested content |
-|---|---|---|
-| `home.png` | Home, before pairing | NFC standby ripple, peer avatar |
-| `transfer.png` | Active transfer | Ring progress, file name, speed |
-| `card.png` | Contact card | Card preview with avatar |
+| File | Screen |
+|---|---|
+| `home.jpg` | Idle home screen with the NFC standby ripple |
+| `transfer.jpg` | Active transfer, 35 MB/s, ring progress |
+| `complete.jpg` | Transfer-complete confetti state |
 
-Guidelines:
-
-- Capture on a real device, portrait, at least 1080 px wide.
-- Hide personal data (phone names, file names, photos); use a demo peer named something
-  neutral.
-- Keep the status bar clean (no notifications), and use the same theme for all three.
-- PNG, roughly 1080 × 2340. The README renders them at 240 px wide.
+The main README renders them at 240 px wide.

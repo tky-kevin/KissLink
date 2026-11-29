@@ -35,12 +35,12 @@ server in the middle.
 - **Interruptible and recoverable** — each stage (NFC / BLE / Wi-Fi Direct) is tappable to
   cancel and retry, every stage has a timeout, and interrupted transfers can resume.
 
-<!-- Screenshots: add the files below to docs/screenshots/, then this section renders. -->
+<!-- Screenshots captured on a Pixel-class device; status bar cropped. -->
 ## Screenshots
 
-| Home | Transfer | Contact card |
+| Home | Transferring | Complete |
 |:---:|:---:|:---:|
-| <img src="docs/screenshots/home.png" width="240" alt="Home screen with NFC standby animation"> | <img src="docs/screenshots/transfer.png" width="240" alt="Transfer in progress with ring progress"> | <img src="docs/screenshots/card.png" width="240" alt="Contact card being sent"> |
+| <img src="docs/screenshots/home.jpg" width="240" alt="Home screen with the NFC standby ripple"> | <img src="docs/screenshots/transfer.jpg" width="240" alt="Transfer in progress at 35 MB/s with ring progress"> | <img src="docs/screenshots/complete.jpg" width="240" alt="Transfer complete with confetti animation"> |
 
 ## How it works
 
