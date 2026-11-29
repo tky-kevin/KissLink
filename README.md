@@ -1,108 +1,144 @@
-# 安卓抓普 (KissLink)
+# KissLink
 
-[![CI](https://github.com/tkyke/KissLink/actions/workflows/ci.yml/badge.svg)](https://github.com/tkyke/KissLink/actions/workflows/ci.yml)
+**Tap two Android phones back-to-back to send files, photos, and contact cards — no
+account, no internet, no Wi-Fi password.**
+
+[![CI](https://github.com/tky-kevin/KissLink/actions/workflows/ci.yml/badge.svg)](https://github.com/tky-kevin/KissLink/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
+[![minSdk 29](https://img.shields.io/badge/minSdk-29-3ddc84?logo=android&logoColor=white)](https://developer.android.com/)
+[![Download APK](https://img.shields.io/badge/download-latest%20APK-2ea44f)](https://github.com/tky-kevin/KissLink/releases/latest)
 
-Tap two Android phones back-to-back and instantly share files, photos, and contact
-cards — no accounts, no internet, no manual Wi-Fi pairing dialogs.
+**[⬇ Download the latest APK](https://github.com/tky-kevin/KissLink/releases/latest)** ·
+Android 10+ · ~5 MB
 
-KissLink uses a three-layer handshake: an **NFC** tap starts pairing, **BLE** exchanges
-the connection credentials out-of-band, and a **Wi-Fi Direct** group carries the actual
-high-speed transfer over TCP.
+KissLink is a peer-to-peer sharing app for Android. Two phones touch, and a **NFC**
+handshake starts pairing; **BLE** swaps the connection credentials out-of-band; a
+**Wi-Fi Direct** group then carries the transfer at local-network speed over TCP. The
+whole handshake is silent — no "Join network?" dialog, no manual hotspot setup, no
+server in the middle.
+
+![KissLink pairing pipeline](docs/architecture.svg)
 
 ## Features
 
-- **Back-to-back tap to connect** — NFC handshake, fully silent (no system Wi-Fi prompts).
-- **Bidirectional transfer** — once connected, either side can send files, photos, or a
-  contact card, in multiple rounds.
-- **Contact cards** — share a vCard (with avatar embedded) that the receiver can save to Contacts.
-- **Share-sheet target** — share any file/photo from another app to KissLink; it queues into the
-  send list, then back-tap to connect and send.
-- **Live transfer UI** — central avatar with a ring progress, transfer speed, NFC ripple
-  standby animation, and a card-fly animation when sending a card.
-- **Transfer history** — every sent/received item is recorded locally (Room).
-- **Pre-connect checks** — verifies Bluetooth / Wi-Fi / NFC and the relevant permissions are on
-  before pairing, and prompts to enable what's missing.
-- **Interruptible connecting** — every connection stage (NFC / BLE / Wi-Fi Direct) is tappable to
-  cancel-and-retry, with per-stage timeouts so a failed attempt never gets stuck.
-- **Power-aware cleanup** — manual disconnect tears the Wi-Fi Direct group down immediately; leaving
-  the app while idle (not transferring) releases it automatically after a short timeout.
+- **Back-to-back tap to connect** — one tap pairs, and either side can start sending.
+  Repeat sends are supported without re-pairing.
+- **Send anything** — files, photos, or a contact card (vCard with embedded avatar) that
+  the receiver can save straight to Contacts.
+- **Share-sheet target** — share from any app into KissLink; items queue in the send list
+  until you tap the other phone.
+- **Live transfer UI** — ring progress around the peer avatar, transfer speed, NFC ripple
+  standby animation, and a card-fly animation for contact cards.
+- **History** — every sent and received item is recorded locally in Room.
+- **Pre-flight checks** — Bluetooth, Wi-Fi, NFC, and permissions are verified before
+  pairing, with a direct prompt for whatever is missing.
+- **Interruptible and recoverable** — each stage (NFC / BLE / Wi-Fi Direct) is tappable to
+  cancel and retry, every stage has a timeout, and interrupted transfers can resume.
+
+<!-- Screenshots: add the files below to docs/screenshots/, then this section renders. -->
+## Screenshots
+
+| Home | Transfer | Contact card |
+|:---:|:---:|:---:|
+| <img src="docs/screenshots/home.png" width="240" alt="Home screen with NFC standby animation"> | <img src="docs/screenshots/transfer.png" width="240" alt="Transfer in progress with ring progress"> | <img src="docs/screenshots/card.png" width="240" alt="Contact card being sent"> |
 
 ## How it works
 
-```
-NFC tap (HCE / reader)
-   └─ BLE GATT side-channel  ── exchange pairing tokens ─┐
-                                                         ▼
-                                      Group Owner election
-                          GO: create Wi-Fi Direct group ──► send credentials over BLE
-                          Client: receive credentials ───► join group (silent connect)
-                                                         ▼
-                          Wi-Fi Direct CONNECTED → TCP socket (192.168.49.1:47890)
-                                                         ▼
-                          PeerConnection: full-duplex framed transfer (CRC32 per chunk)
-```
+| Stage | Transport | What happens |
+|---|---|---|
+| 1. Tap | NFC (HCE + reader) | Exchange a short pairing token: session nonce, direction, and Group Owner intent. |
+| 2. Side-channel | BLE GATT | Swap the Wi-Fi Direct group credential without either phone leaving the app. |
+| 3. Group | Wi-Fi Direct | Elect a Group Owner by band capability, create the group, and have the client join silently. |
+| 4. Transfer | TCP over the P2P interface | Full-duplex framed chunks with CRC32 per chunk and heartbeat liveness. |
 
-- **Pairing / connectivity** (Java): `nfc/`, `pairing/`, `wifidirect/`.
-- **Transfer** (Java): `transfer/` — `FileTransferService` (foreground service, single session
-  owner), `PeerConnection` (framed TCP, heartbeat liveness).
-- **UI**: single-screen `ui/home/HomeActivity` (Java) hosting `BeamStageView` — the central
-  animation module written in **Jetpack Compose** (Kotlin). Profile/received-card sheets and
-  history are Java + View/Material.
+The Group Owner writes the SSID/passphrase into a `WifiP2pConfig` and calls
+`connect()` programmatically, so Android never shows its Wi-Fi pairing sheet. The
+pairing token separates *identity* (nonce + GO intent, replayed over both NFC and BLE)
+from the *payload* (credential, only sent after the BLE link is up), which stops a stale
+token from hijacking a later session.
+
+## Under the hood
+
+- **One session owner.** `SessionManager` is the single writer of session state; the UI
+  renders immutable `SessionState` snapshots instead of racing background threads.
+- **Foreground transfer service.** `FileTransferService` owns the socket, the wake lock,
+  and the notification, so a transfer survives the screen going off.
+- **Resumable, but not accidentally.** Transfer progress is persisted; a user-cancelled
+  transfer explicitly drops its resume state so the next pairing starts clean.
+- **Bounded waits everywhere.** Socket establishment, BLE connect, and each pairing stage
+  have their own timeout, so a failed tap never leaves the app stuck.
+- **Six Gradle modules.** `app`, `core:domain`, `core:data`, `feature:pairing`,
+  `feature:transfer`, `feature:home` — Clean Architecture boundaries enforced by module
+  dependencies rather than package conventions.
+- **A real quality gate.** ktlint + Spotless, Android Lint, JVM tests, and a debug build
+  run on every push and pull request; a separate workflow publishes the signed release
+  APK.
 
 ## Tech stack
 
-- Language: **Java** (core + UI) + **Kotlin / Jetpack Compose** (central animation module)
-- minSdk 29, targetSdk / compileSdk 34
-- Android Gradle Plugin 9.2.1, Gradle 9.5.1, Kotlin 2.2.10, Compose 1.7.5
-- Room (transfer history), AndroidX, Material Components
+| | |
+|---|---|
+| Language | Java (core, UI) + Kotlin / Jetpack Compose (central animation) |
+| UI | Single-activity host, View + Material Components, Compose interop |
+| Data | Room (transfer history), SharedPreferences |
+| DI | Hilt |
+| Networking | `WifiP2pManager`, BLE GATT, TCP sockets |
+| Build | AGP 9.2.1, Gradle 9.5.1, Kotlin 2.2.10, Compose 1.7.5, minSdk 29 / target 34 |
+| CI | GitHub Actions — lint, tests, debug build, signed release APK |
 
-## Building
+## Project structure
 
-The repository ships a **Gradle wrapper** (Gradle 9.5.1). Use a **JDK 21** — a newer system JDK
-(e.g. JDK 25) is incompatible with the Android Gradle Plugin, so point `JAVA_HOME` at one
-(Android Studio's bundled JBR works):
-
-```bash
-export JAVA_HOME="/path/to/jdk-21"   # e.g. Android Studio's JBR
-
-# Debug APK
-./gradlew :app:assembleDebug
-
-# Signed release APK (signed with the Android debug key, installable directly)
-./gradlew :app:assembleRelease
+```
+KissLink/
+├── app/                  # application host, DI graph, navigation glue
+├── core/
+│   ├── domain/           # session state, transfer models, diagnostics
+│   └── data/             # Room database, DAO, repository
+├── feature/
+│   ├── pairing/          # NFC (HCE + reader), BLE GATT, pairing coordinator
+│   ├── transfer/         # foreground service, PeerConnection, session manager
+│   └── home/             # home screen, view model, send list, settings
+└── docs/                 # architecture guide, ADRs, lessons learned
 ```
 
-Outputs:
-- `app/build/outputs/apk/debug/app-debug.apk`
-- `app/build/outputs/apk/release/app-release.apk`
+## Build
 
-> Opening the project in Android Studio (which provides Gradle + JBR 21) also works.
+The repo ships a Gradle wrapper. Use **JDK 21** — newer system JDKs are incompatible with
+the Android Gradle Plugin, so point `JAVA_HOME` at one (Android Studio's bundled JBR
+works):
 
-## Continuous integration
+```bash
+export JAVA_HOME="/path/to/jdk-21"      # Windows: set JAVA_HOME=C:\path\to\jdk-21
 
-Two workflows run on every push to `main`:
+./gradlew :app:assembleDebug            # debug APK
+./gradlew :app:installDebug             # install on a connected device
+./gradlew :app:assembleRelease          # installable release APK
+```
 
-- **`.github/workflows/ci.yml`** (the badge above) — the quality gate, on push **and** pull
-  requests: ktlint + spotless (all modules), Android Lint (all modules), unit tests (all
-  modules), then a debug build.
-- **`.github/workflows/android.yml`** — builds the **signed release APK** and publishes it to
-  **GitHub Releases**, tagged `v<versionName>.<run-number>` (e.g. `v1.1.42`, derived from
-  `app/build.gradle`).
+Outputs: `app/build/outputs/apk/debug/app-debug.apk` and
+`app/build/outputs/apk/release/app-release.apk`. Opening the project in Android Studio
+also works.
 
-The release APK is signed with the Android debug key so it can be installed directly; switch to a
-real upload key before publishing to the Play Store.
+> The release APK is signed with the Android debug key so it can be installed directly.
+> Replace it with a real upload key before publishing to Google Play.
 
 ## Permissions
 
-NFC + HCE, Bluetooth (advertise/connect/scan), Wi-Fi / Wi-Fi Direct (+ nearby devices /
-location on older APIs), foreground service (`connectedDevice` / `dataSync`), wake lock,
-notifications, and scoped media access for picking files/photos.
+NFC + HCE, Bluetooth (advertise / connect / scan), Wi-Fi and Wi-Fi Direct (plus nearby
+devices / location on older APIs), foreground service (`connectedDevice` / `dataSync`),
+wake lock, notifications, and scoped media access for file and photo picking.
 
-> On aggressive OEM builds (MIUI, One UI), disable battery optimization / enable autostart
-> for the app so the foreground service isn't killed while the screen interaction briefly
-> backgrounds the app during the tap.
+> On aggressive OEM builds (MIUI, One UI), disable battery optimisation or enable
+> autostart for KissLink so the foreground service is not killed while the tap briefly
+> backgrounds the app.
 
 ## Known issues
 
-See [docs/LESSONS_LEARNED.md](docs/LESSONS_LEARNED.md) (ch. 7) for the current list of pending work and limitations.
+See [docs/LESSONS_LEARNED.md](docs/LESSONS_LEARNED.md) (chapter 7) for the current list of
+limitations and pending work. Design notes live in
+[docs/ARCHITECTURE_GUIDE.md](docs/ARCHITECTURE_GUIDE.md) and
+[`docs/adr/`](docs/adr/).
+
+## License
+
+[MIT](LICENSE).

@@ -1,0 +1,64 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="270" viewBox="0 0 1000 270" role="img" aria-labelledby="title desc">
+  <title id="title">KissLink pairing and transfer pipeline</title>
+  <desc id="desc">Four stages: NFC tap, BLE token exchange, Wi-Fi Direct group, TCP file transfer.</desc>
+
+  <rect x="0" y="0" width="1000" height="270" rx="16" fill="#f6f8fa"/>
+  <text x="32" y="40" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif" font-size="15" font-weight="600" fill="#57606a">Three-layer handshake — silent connect, no system dialogs</text>
+
+  <!-- Stage 1 -->
+  <g>
+    <rect x="32" y="64" width="200" height="150" rx="12" fill="#ffffff" stroke="#d0d7de"/>
+    <circle cx="60" cy="92" r="12" fill="#0969da"/>
+    <text x="60" y="97" text-anchor="middle" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif" font-size="13" font-weight="700" fill="#ffffff">1</text>
+    <text x="82" y="97" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif" font-size="16" font-weight="600" fill="#1f2328">NFC tap</text>
+    <text x="52" y="128" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif" font-size="13" fill="#57606a">Back-to-back phones</text>
+    <text x="52" y="148" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif" font-size="13" fill="#57606a">HCE / reader exchange</text>
+    <text x="52" y="168" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif" font-size="13" fill="#57606a">a one-time token</text>
+    <text x="52" y="194" font-family="ui-monospace,SFMono-Regular,Consolas,monospace" font-size="12" fill="#0969da">APDU</text>
+  </g>
+
+  <path d="M240 139 L272 139" stroke="#8c959f" stroke-width="2"/>
+  <path d="M272 139 l-8 -5 v10 z" fill="#8c959f"/>
+
+  <!-- Stage 2 -->
+  <g>
+    <rect x="280" y="64" width="200" height="150" rx="12" fill="#ffffff" stroke="#d0d7de"/>
+    <circle cx="308" cy="92" r="12" fill="#8250df"/>
+    <text x="308" y="97" text-anchor="middle" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif" font-size="13" font-weight="700" fill="#ffffff">2</text>
+    <text x="330" y="97" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif" font-size="16" font-weight="600" fill="#1f2328">BLE channel</text>
+    <text x="300" y="128" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif" font-size="13" fill="#57606a">GATT side-channel swaps</text>
+    <text x="300" y="148" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif" font-size="13" fill="#57606a">pairing identity and the</text>
+    <text x="300" y="168" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif" font-size="13" fill="#57606a">Wi-Fi group credential</text>
+    <text x="300" y="194" font-family="ui-monospace,SFMono-Regular,Consolas,monospace" font-size="12" fill="#8250df">GATT</text>
+  </g>
+
+  <path d="M488 139 L520 139" stroke="#8c959f" stroke-width="2"/>
+  <path d="M520 139 l-8 -5 v10 z" fill="#8c959f"/>
+
+  <!-- Stage 3 -->
+  <g>
+    <rect x="528" y="64" width="200" height="150" rx="12" fill="#ffffff" stroke="#d0d7de"/>
+    <circle cx="556" cy="92" r="12" fill="#1a7f37"/>
+    <text x="556" y="97" text-anchor="middle" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif" font-size="13" font-weight="700" fill="#ffffff">3</text>
+    <text x="578" y="97" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif" font-size="16" font-weight="600" fill="#1f2328">Wi-Fi Direct</text>
+    <text x="548" y="128" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif" font-size="13" fill="#57606a">Group Owner elected by</text>
+    <text x="548" y="148" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif" font-size="13" fill="#57606a">band capability, client joins</text>
+    <text x="548" y="168" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif" font-size="13" fill="#57606a">without a system prompt</text>
+    <text x="548" y="194" font-family="ui-monospace,SFMono-Regular,Consolas,monospace" font-size="12" fill="#1a7f37">P2P group</text>
+  </g>
+
+  <path d="M736 139 L768 139" stroke="#8c959f" stroke-width="2"/>
+  <path d="M768 139 l-8 -5 v10 z" fill="#8c959f"/>
+
+  <!-- Stage 4 -->
+  <g>
+    <rect x="776" y="64" width="192" height="150" rx="12" fill="#ffffff" stroke="#d0d7de"/>
+    <circle cx="804" cy="92" r="12" fill="#bf3989"/>
+    <text x="804" y="97" text-anchor="middle" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif" font-size="13" font-weight="700" fill="#ffffff">4</text>
+    <text x="826" y="97" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif" font-size="16" font-weight="600" fill="#1f2328">TCP stream</text>
+    <text x="796" y="128" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif" font-size="13" fill="#57606a">Framed chunks, CRC32,</text>
+    <text x="796" y="148" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif" font-size="13" fill="#57606a">heartbeat liveness and</text>
+    <text x="796" y="168" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif" font-size="13" fill="#57606a">resume after a dropped tap</text>
+    <text x="796" y="194" font-family="ui-monospace,SFMono-Regular,Consolas,monospace" font-size="12" fill="#bf3989">192.168.49.1:47890</text>
+  </g>
+</svg>
